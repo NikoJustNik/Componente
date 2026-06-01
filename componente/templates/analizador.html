@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Analizador de Números</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0f;
+      --surface: #13131c;
+      --card: #1a1a28;
+      --border: #2a2a40;
+      --accent: #7c6af7;
+      --accent2: #f76c6c;
+      --accent3: #6cf7c8;
+      --accent4: #f7c96c;
+      --text: #e8e8f0;
+      --muted: #7070a0;
+      --radius: 12px;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Syne', sans-serif;
+      min-height: 100vh;
+      padding: 2rem 1rem 4rem;
+      background-image:
+        radial-gradient(ellipse 80% 50% at 20% -10%, rgba(124,106,247,0.15) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 40% at 80% 110%, rgba(108,247,200,0.08) 0%, transparent 60%);
+    }
+
+    .wrapper {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    /* ── Header ── */
+    header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+      animation: fadeDown 0.6s ease both;
+    }
+    header .tag {
+      display: inline-block;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.18em;
+      color: var(--accent);
+      background: rgba(124,106,247,0.12);
+      border: 1px solid rgba(124,106,247,0.3);
+      padding: 0.3rem 0.9rem;
+      border-radius: 100px;
+      margin-bottom: 1rem;
+      text-transform: uppercase;
+    }
+    header h1 {
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 800;
+      line-height: 1.1;
+      background: linear-gradient(135deg, #fff 30%, var(--accent) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    header p {
+      margin-top: 0.75rem;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    /* ── Form card ── */
+    .form-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2rem;
+      margin-bottom: 2rem;
+      animation: fadeUp 0.5s 0.1s ease both;
+    }
+    .form-card label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 0.6rem;
+    }
+    .form-card textarea {
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: 'Space Mono', monospace;
+      font-size: 1rem;
+      padding: 1rem;
+      resize: vertical;
+      min-height: 100px;
+      transition: border-color 0.2s;
+      outline: none;
+    }
+    .form-card textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(124,106,247,0.15);
+    }
+    .hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 0.5rem;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 1.2rem;
+      padding: 0.85rem 2rem;
+      background: var(--accent);
+      color: #fff;
+      font-family: 'Syne', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s, background 0.15s;
+      letter-spacing: 0.04em;
+    }
+    .btn:hover {
+      background: #9180ff;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(124,106,247,0.35);
+    }
+    .btn:active { transform: translateY(0); }
+
+    /* ── Error ── */
+    .error-box {
+      background: rgba(247,108,108,0.1);
+      border: 1px solid rgba(247,108,108,0.35);
+      border-radius: var(--radius);
+      padding: 1rem 1.25rem;
+      color: var(--accent2);
+      font-size: 0.9rem;
+      margin-bottom: 2rem;
+      animation: fadeUp 0.4s ease both;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+      animation: fadeUp 0.5s 0.15s ease both;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.5rem;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .stat-card:hover { transform: translateY(-3px); border-color: var(--accent); }
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: var(--color, var(--accent));
+      border-radius: 2px 2px 0 0;
+    }
+    .stat-card .label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      margin-bottom: 0.4rem;
+    }
+    .stat-card .value {
+      font-family: 'Space Mono', monospace;
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+      animation: fadeUp 0.5s 0.2s ease both;
+    }
+    .section h3 {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .section h3 .dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--dot-color, var(--accent));
+    }
+
+    .pill-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .pill {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.85rem;
+      padding: 0.35rem 0.85rem;
+      border-radius: 100px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .pill.even   { border-color: rgba(108,247,200,0.4); color: var(--accent3); }
+    .pill.odd    { border-color: rgba(247,201,108,0.4); color: var(--accent4); }
+    .pill.sq     { border-color: rgba(124,106,247,0.4); color: var(--accent); }
+    .empty { font-size: 0.85rem; color: var(--muted); font-style: italic; }
+
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  </style>
+</head>
+<body>
+<div class="wrapper">
+
+  <header>
+    <div class="tag">Python · Django</div>
+    <h1>Analizador de Números</h1>
+    <p>Ingresa una lista de números y obtén estadísticas detalladas al instante.</p>
+  </header>
+
+  {% if error %}
+  <div class="error-box">⚠ {{ error }}</div>
+  {% endif %}
+
+  <div class="form-card">
+    <form method="POST">
+      {% csrf_token %}
+      <label for="numeros">Lista de números</label>
+      <textarea
+        id="numeros"
+        name="numeros"
+        placeholder="Ej: 4, -2, 7, 0, 15, 3, 8, -5, 12, 1"
+      >{% if entrada %}{{ entrada }}{% endif %}</textarea>
+      <p class="hint">Separa los números con comas, espacios o saltos de línea. Se admiten decimales y negativos.</p>
+      <button type="submit" class="btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        Analizar
+      </button>
+    </form>
+  </div>
+
+  {% if exito %}
+
+  <div class="stats-grid">
+    <div class="stat-card" style="--color: var(--accent)">
+      <div class="label">Cantidad</div>
+      <div class="value">{{ cantidad }}</div>
+    </div>
+    <div class="stat-card" style="--color: var(--accent3)">
+      <div class="label">Suma total</div>
+      <div class="value">{{ suma }}</div>
+    </div>
+    <div class="stat-card" style="--color: var(--accent4)">
+      <div class="label">Promedio</div>
+      <div class="value">{{ promedio }}</div>
+    </div>
+    <div class="stat-card" style="--color: #6cf77e">
+      <div class="label">Mayor</div>
+      <div class="value">{{ mayor }}</div>
+    </div>
+    <div class="stat-card" style="--color: var(--accent2)">
+      <div class="label">Menor</div>
+      <div class="value">{{ menor }}</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h3><span class="dot" style="--dot-color: var(--accent3)"></span>Números pares (de los enteros)</h3>
+    <div class="pill-list">
+      {% if pares %}
+        {% for n in pares %}<span class="pill even">{{ n }}</span>{% endfor %}
+      {% else %}
+        <span class="empty">Ningún número entero par.</span>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="section">
+    <h3><span class="dot" style="--dot-color: var(--accent4)"></span>Números impares (de los enteros)</h3>
+    <div class="pill-list">
+      {% if impares %}
+        {% for n in impares %}<span class="pill odd">{{ n }}</span>{% endfor %}
+      {% else %}
+        <span class="empty">Ningún número entero impar.</span>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="section">
+    <h3><span class="dot" style="--dot-color: var(--accent)"></span>Números elevados al cuadrado&nbsp;&nbsp;<code style="font-size:0.72rem;color:var(--muted)">map(lambda x: x²)</code></h3>
+    <div class="pill-list">
+      {% for par in cuadrados %}
+        <span class="pill sq" title="{{ par.0 }}²">{{ par.0 }} → {{ par.1 }}</span>
+      {% endfor %}
+    </div>
+  </div>
+
+  {% endif %}
+</div>
+</body>
+</html>
